@@ -1,0 +1,8 @@
+{
+ "Blizzard_MapCanvas/MapCanvas_ScrollContainerMixin.lua": "32d563009d4be8d820b1dd6f06280c5a42c70049",
+ "Blizzard_MapCanvas/Blizzard_MapCanvas.lua": "7fbef4053928ce826ab0951950dac8ce1f7e7873",
+ "Blizzard_MapCanvas/MapCanvas_DataProviderBase.lua": "7cc20e3ef425749e854ba03b139666e1eb323a97",
+ "Blizzard_WorldMap/Blizzard_WorldMap.lua": "960238af431fdddc70b6190069d644e9683a4855",
+ "Blizzard_WorldMap/QuestLogOwnerMixin.lua": "a31271d7be62a1d2290fe4ce8cae92b20653ab3b",
+ "Blizzard_SharedMapDataProviders/SharedMapPoiTemplates.lua": "13836cbf6643c98b8455b5ada20ccb1a06f327a3"
+}
