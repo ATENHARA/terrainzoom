@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: TerrainZoom
 ## Notes: Zoom past the world map's normal limit to see the real terrain, and reopen the map where you left it.
-## Version: 0.1.1
+## Version: 0.1.2
 ## Author: ATENHARA
 ## OptionalDeps: Leatrix_Maps
 

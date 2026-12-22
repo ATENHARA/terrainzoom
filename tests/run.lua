@@ -86,7 +86,7 @@ local function NewWorld()
 		end,
 		GetPlayerMapPosition = function() if W.noPosition then return nil end; local p = W.secret.position or 0.6; return G.CreateVector2D(p, W.secret.position or 0.4) end,
 		GetMapArtBackgroundAtlas = function() end,
-		OpenWorldMap = function(id) W.timers[#W.timers + 1] = function() G.OpenWorldMap(id) end end, -- (an event)
+		OpenWorldMap = function(id) W.requests = (W.requests or 0) + 1; W.timers[#W.timers + 1] = function() G.OpenWorldMap(id) end end, -- (an event)
 	}
 
 	-- World map with Blizzard's real scroll container code
@@ -229,17 +229,28 @@ do
 	check(near(s, s2) and near(x, x2), "closing at once keeps the spot")
 
 	W.Close(); W.combat = true; W.moves = 0; W.Open()
-	local _, s3 = W.View()
-	check(near(s3, 1), "opens normally in combat")
-	W.Close(); W.combat = false; W.Open()
 	m2, s2, x2, y2 = W.View()
-	check(near(s, s2) and near(x, x2) and near(y, y2), "spot is back after combat")
+	check(near(s, s2) and near(x, x2) and near(y, y2), "same spot when opened in combat")
+	W.Close(); W.zone = 1454; W.Open()
+	m2, s2 = W.View()
+	check(m2 == 1454 and near(s2, 1), "a new zone opens normally in combat")
+	W.Close(); W.zone = 2482; W.combat = false; W.Open(); W.Zoom(6, 0.3, 0.7); W.Settle(); m, s, x, y = W.View(); W.Close()
+	W.combat = true; W.Open(true); W.Tick(); W.Tick(); W.sc:OnCanvasSizeChanged(); W.Settle()
+	m2, s2, x2 = W.View()
+	check(near(s, s2) and near(x, x2), "a resize while opening in combat keeps the spot")
+	W.combat = false
 
 	W.map:SetMapID(1413); W.Settle(); W.Zoom(4, 0.4, 0.6); W.Settle()
 	m, s, x, y = W.View()
 	W.Close(); W.Open()
 	m2, s2, x2, y2 = W.View()
 	check(m2 == 1413 and near(s, s2) and near(x, x2) and near(y, y2), "another zone's map is restored")
+	W.Close(); W.combat = true; W.requests = 0; W.Open()
+	m2, s2 = W.View()
+	check(m2 == 2482 and near(s2, 1) and W.requests == 0, "another zone's map isn't requested in combat")
+	W.Close(); W.combat = false; W.Open()
+	m2, s2, x2, y2 = W.View()
+	check(m2 == 1413 and near(s, s2) and near(x, x2) and near(y, y2), "and it's restored after combat")
 
 	W.Close(); W.zone = 1454; W.Open()
 	m2, s2 = W.View()

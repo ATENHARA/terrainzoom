@@ -279,7 +279,7 @@ end
 ----------------------------------------------------------------------
 
 local saved          -- {mapID, ratio, x, y, zone}
-local kept           -- The saved position hasn't been used by this opening (in combat, or closed again at once)
+local kept           -- The saved position hasn't been used by this opening (another map in combat, or closed again at once)
 local restoreUntil = 0 -- Opening the map can resize it, which resets the zoom, so it's put back until this time
 local restored       -- The position restored by this opening
 
@@ -301,9 +301,10 @@ end
 
 local function RestoreView()
 	if not map:IsShown() or not saved then return end
-	if InCombatLockdown() then return end
-	kept = false
 	local view, zone = saved, GetPlayerMap()
+	-- The game doesn't let addons change the map's zone in combat, so then the position waits for a later opening
+	if InCombatLockdown() and (view.zone ~= zone or view.mapID ~= GetShownMap()) then return end
+	kept = false
 	if view.zone ~= zone then saved = nil return end
 	restored, restoreUntil = view, GetTime() + 0.5
 	GoTo(view.mapID, view.ratio, view.x, view.y)
@@ -407,7 +408,7 @@ hooksecurefunc(container, "ResetZoom", function()
 	local view = restored
 	if not view or GetTime() > restoreUntil then return end
 	C_Timer.After(0, function()
-		if restored == view and not pending and not InCombatLockdown() and map:IsShown() and GetShownMap() == view.mapID then
+		if restored == view and not pending and map:IsShown() and GetShownMap() == view.mapID then
 			MoveTo(view.ratio, view.x, view.y)
 		end
 	end)
