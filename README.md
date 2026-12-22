@@ -21,6 +21,7 @@ Don't run it together with addons that replace the map or its zoom, such as MapU
 - Continent, world and dungeon maps are unchanged. So are Ironforge and Undercity, where the terrain would show the land above the city.
 - If you were looking at another zone's map and reopen the map in combat, it opens on your own zone. The game doesn't let addons switch maps in combat, so your spot returns afterwards.
 - Right-clicking an icon that was added to the map during combat might not zoom out until combat ends.
+- Mountains and zone edges can look blocky or unfinished. That's how the game's own terrain images look in places players can't reach.
 - To adjust the fade or the maximum zoom, edit the numbers at the top of `TerrainZoom.lua`.
 
 ## Development
@@ -29,4 +30,4 @@ Don't run it together with addons that replace the map or its zoom, such as MapU
 
 ## License
 
-MIT, see `LICENSE`. Parts come from other MIT-licensed addons, see `NOTICE.md`. World of Warcraft and its artwork belong to Blizzard Entertainment; this addon isn't affiliated with or endorsed by them.
+MIT, see `LICENSE`. World of Warcraft and its artwork belong to Blizzard Entertainment; this addon isn't affiliated with or endorsed by them.
