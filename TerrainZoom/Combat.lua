@@ -4,6 +4,8 @@
 -- the request for each icon waits, and is applied when combat ends. Until then, right-clicking an icon that was added in
 -- combat might not zoom the map out.
 
+if C_AddOns.IsAddOnLoaded("OpenMap") then return end -- (it handles this itself)
+
 local waiting = {Clicks = {}, Propagation = {}} -- Icon to its last request
 local original = {}
 

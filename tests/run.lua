@@ -18,8 +18,8 @@ local ZONES = {
 	[1414] = {1, 12799.9, 17066.6, -11733.3, -19733.2, 2},     -- Kalimdor
 }
 
-local function NewWorld()
-	local W = {now = 0, combat = false, zone = 2482, timers = {}, secret = {}, messages = 0, moves = 0}
+local function NewWorld(other)
+	local W = {other = other, hooks = 0, now = 0, combat = false, zone = 2482, timers = {}, secret = {}, messages = 0, moves = 0}
 	local G = setmetatable({}, {__index = _G})
 	W.G = G
 	G._G = G
@@ -58,6 +58,7 @@ local function NewWorld()
 	W.frames = frames
 	function G.CreateFrame(kind, name, parent) local f = NewFrame(parent); frames[#frames + 1] = f; f.kind = kind; return f end
 	function G.hooksecurefunc(t, n, f)
+		W.hooks = W.hooks + 1
 		if type(t) == "string" then t, n, f = G, t, n end
 		local old = t[n]
 		t[n] = function(...) local r = {old(...)}; f(...); return unpack(r) end
@@ -72,6 +73,7 @@ local function NewWorld()
 	G.CreateVector2D = function(x, y) return {x = x, y = y, GetXY = function(s) return s.x, s.y end} end
 	G.C_Timer = {After = function(_, f) W.timers[#W.timers + 1] = f end}
 	G.UIParent, G.Enum = NewFrame(), {UIMapType = {Continent = 2, Zone = 3}}
+	G.C_AddOns = {IsAddOnLoaded = function(name) return name == W.other end}
 	G.UIErrorsFrame = {AddMessage = function() W.messages = W.messages + 1 end}
 	G.EventRegistry = {TriggerEvent = function() end}
 	G.InputUtil = {IsGamepadUIEnabled = function() return false end}
@@ -321,12 +323,17 @@ do
 	local early = Copy(G.QuestPinMixin); early.map = true
 	G.WorldMapFrame = {pinPools = {x = {EnumerateActive = function() return pairs({[early] = true}) end}}}
 	G.InCombatLockdown = function() return combat end
+	local other = "OpenMap"
+	G.C_AddOns = {IsAddOnLoaded = function(name) return name == other end}
 	G.IsInInstance = function() return place ~= "none", place end
 	local handler, registered = nil, {}
 	G.CreateFrame = function() return {
 		RegisterEvent = function(_, e) registered[e] = true end, UnregisterEvent = function(_, e) registered[e] = nil end,
 		SetScript = function(self, _, f) handler = function(e) if registered[e] then f(self, e) end end end,
 	} end
+	setfenv(assert(loadfile("TerrainZoom/Combat.lua")), G)("TerrainZoom", {})
+	check(not handler and not next(registered), "icons are left to OpenMap when it's on")
+	other = "Leatrix_Maps"
 	setfenv(assert(loadfile("TerrainZoom/Combat.lua")), G)("TerrainZoom", {})
 	local stock = G.QuestPinMixin.CheckMouseButtonPassthrough
 	place = "pvp"; handler("PLAYER_ENTERING_WORLD")
@@ -350,6 +357,13 @@ do
 	check(found[b] and found[b]:find("propagation") and found[b]:find("clicksRightButton"), "both kinds are applied")
 	calls = {}; handler("PLAYER_REGEN_ENABLED")
 	check(#calls == 0, "and not applied again")
+end
+
+-- With OpenMap on, nothing on the map is touched
+do
+	local on, off = NewWorld("OpenMap"), NewWorld("Leatrix_Maps")
+	check(#on.frames == 0 and on.hooks == 0 and next(on.map.scripts) == nil, "with OpenMap on: no frames, hooks or scripts")
+	check(#off.frames > 0 and off.hooks > 0 and off.map.scripts.OnShow, "with Leatrix Maps on: works as before")
 end
 
 print(string.format("%d checks, %d failed", checks, failures))

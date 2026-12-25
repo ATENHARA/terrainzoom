@@ -14,7 +14,9 @@ No settings and no libraries. The terrain images are already in the game; the ad
 2. Download this repository (**Code > Download ZIP**) and unzip it.
 3. Copy the inner `TerrainZoom` folder (the one with `TerrainZoom.toc` in it) to `World of Warcraft\_forever_\Interface\AddOns\`.
 
-Don't run it together with addons that replace the map or its zoom, such as MapUtils, OpenMap or TerrainWorldMap.
+Don't run it together with addons that replace the map or its zoom, such as MapUtils or TerrainWorldMap.
+
+**With OpenMap,** TerrainZoom turns itself off, because OpenMap has its own terrain and can remember your position: in its menu, open **More** and pick **Always remember** under **Reopen map**.
 
 ## Good to know
 

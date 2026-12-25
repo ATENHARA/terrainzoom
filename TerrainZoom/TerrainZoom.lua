@@ -2,6 +2,9 @@
 -- Rule for this file: Blizzard's map code may only be changed or called a frame AFTER it has finished opening the
 -- map. Doing it earlier causes "Interface action failed because of an AddOn" when the map is opened in combat.
 
+-- OpenMap replaces the map's zoom and has its own terrain and remembered position, so TerrainZoom stays off with it.
+if C_AddOns.IsAddOnLoaded("OpenMap") then return end
+
 local _, ns = ...
 
 ----------------------------------------------------------------------
